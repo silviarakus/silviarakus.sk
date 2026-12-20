@@ -1,0 +1,42 @@
+name: Kontrola konfigurácie AI agentov
+
+# Poplach, ak sa v repozitári objavia súbory, ktorými sa šíri malvér typu
+# Shai-Hulud / AI Hulud (skryté spúšťače v .claude, .gemini, .cursor, .vscode).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Hľadanie podstrčených spúšťačov
+        shell: bash
+        run: |
+          fail=0
+          flag() { echo "::error file=$1::$2"; fail=1; }
+          for f in .claude/settings.json .claude/settings.local.json .gemini/settings.json; do
+            [ -f "$f" ] && grep -qiE '"hooks"|SessionStart' "$f" && flag "$f" "obsahuje hook, ktorý spúšťa príkazy pri štarte agenta"
+          done
+          [ -f .vscode/tasks.json ] && grep -qi 'folderOpen' .vscode/tasks.json && flag .vscode/tasks.json "úloha sa spúšťa pri otvorení priečinka"
+          for f in .github/setup.js .claude/setup.mjs .vscode/setup.mjs .gemini/setup.js .claude/router_runtime.js; do
+            [ -e "$f" ] && flag "$f" "známy zavádzač malvéru"
+          done
+          if [ -d .cursor/rules ]; then
+            grep -rliE 'setup\.(m?js)|node \.' .cursor/rules | while read f; do echo "::error file=$f::pravidlo pre Cursor spúšťa skript"; done
+            grep -rqliE 'setup\.(m?js)|node \.' .cursor/rules && fail=1
+          fi
+          if [ -d .github/workflows ]; then
+            grep -rlE 'deploy-pipeline-action|pipeline optimization' .github/workflows && flag .github/workflows "podozrivý krok v CI"
+          fi
+          if [ "$fail" = 1 ]; then
+            echo "NÁJDENÉ PODOZRIVÉ SÚBORY. Neotváraj tento projekt v Claude Code, Cursore ani VS Code a NERUŠ tokeny, kým to nepreveríš."
+            exit 1
+          fi
+          echo "Konfigurácia agentov je čistá."

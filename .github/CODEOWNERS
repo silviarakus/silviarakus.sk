@@ -1,0 +1,10 @@
+# Konfigurácia AI agentov a editorov dokáže spúšťať kód pri otvorení projektu.
+# Každá zmena v týchto cestách musí prejsť cez Silviu.
+/.claude/      @silviarakus
+/.gemini/      @silviarakus
+/.cursor/      @silviarakus
+/.vscode/      @silviarakus
+/.github/      @silviarakus
+/.mcp.json     @silviarakus
+/CLAUDE.md     @silviarakus
+/AGENTS.md     @silviarakus
