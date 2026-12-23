@@ -6,6 +6,11 @@
       "permanent": false
     },
     {
+      "source": "/prezentacia/:name",
+      "destination": "/prezentacia/:name/",
+      "permanent": false
+    },
+    {
       "source": "/Diagnostika_Manazera.html",
       "destination": "/klient/manazer.html",
       "permanent": true
@@ -24,6 +29,10 @@
     {
       "source": "/portal/:path+",
       "destination": "https://second-brain-beta-sand.vercel.app/portal/:path+"
+    },
+    {
+      "source": "/prezentacia/:path+",
+      "destination": "https://second-brain-beta-sand.vercel.app/prezentacia/:path+"
     }
   ],
   "headers": [
