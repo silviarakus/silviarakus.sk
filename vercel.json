@@ -31,6 +31,10 @@
       "destination": "https://second-brain-beta-sand.vercel.app/portal/:path+"
     },
     {
+      "source": "/prezentacia/:name/",
+      "destination": "https://second-brain-beta-sand.vercel.app/prezentacia/:name/index.html"
+    },
+    {
       "source": "/prezentacia/:path+",
       "destination": "https://second-brain-beta-sand.vercel.app/prezentacia/:path+"
     }
